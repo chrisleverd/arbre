@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Arbre Le Verdier et Pontbriand</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdfb,#160f12);--ink:light-dark(#241219,#f7ebef);--soft:light-dark(#fbeef1,#231318);
+--line:light-dark(#d6b4be,#6b444f);--bar:light-dark(#6d1430,#490e20);
+--v:light-dark(#0a665a,#5fd0bd);--f:light-dark(#2350a0,#94b8ff);--o:light-dark(#8a4200,#ffb066);--t:light-dark(#5f5257,#c4b3b9);
+--gold:#ffd23f;--goldink:#2b1d00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.14;margin:0}
+h1{font-size:clamp(24px,5.6vw,40px)}h2{font-size:clamp(20px,4.4vw,28px)}h3{font-size:17px}
+p{margin:8px 0;max-width:66ch}
+.band{padding:20px max(4vw,14px);padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 14px;cursor:pointer;text-align:left}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;min-height:46px;padding:9px 13px;width:100%}
+:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+[data-s=v]{--c:var(--v)}[data-s=f]{--c:var(--f)}[data-s=o]{--c:var(--o)}[data-s=t]{--c:var(--t)}
+em{font-style:normal;font-size:13px;font-weight:700;color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kn{display:inline-block;font-size:12.5px;font-weight:700;background:var(--goldink);color:var(--gold);border-radius:5px;padding:1px 7px}
+header{background:var(--bar);color:#fff}header p{color:#f6dde3;font-size:15.5px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(4vw,14px);display:flex;gap:7px;overflow-x:auto}
+nav button{flex:none;border:0;border-radius:999px;background:var(--soft);min-height:42px;padding:8px 15px;font-weight:600}
+nav button[aria-pressed=true]{background:var(--bar);color:#fff}
+/* ---- l'arbre ---- */
+.wrap{overflow:auto;max-height:min(84vh,1000px);padding:6px 2px 10px;-webkit-overflow-scrolling:touch}
+.zoomer{position:relative}
+.zbar{display:flex;gap:7px;align-items:center;margin:10px 0 2px;flex-wrap:wrap}
+.zbar button{min-width:46px;text-align:center;padding:8px 10px}
+.zbar span{font-size:14.5px;color:var(--t)}
+.tree{transform-origin:top left}
+.tree.focus button:not(.on){opacity:.2}
+.tree.focus svg path:not(.on){opacity:.14}
+.tree svg path.on{stroke-width:5;opacity:1}
+.tree button.on{box-shadow:0 0 0 3px var(--c)}
+.tcard{margin-top:10px}
+.tree.cmp button{padding:6px 9px}
+.tree.cmp .nm{font-size:14.5px}
+.tree.cmp em,.tree.cmp .kn{display:none}
+.tree.cmp .gen{font-size:12px;margin-top:2px;font-style:italic;opacity:.75}
+.tree{position:relative;display:grid;gap:9px 30px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tree path{fill:none;stroke:var(--c);stroke-width:2.5}
+.tree path.dot{stroke-dasharray:3 6}
+.tree button{align-self:center;width:100%;border:2px solid var(--c);line-height:1.25;padding:8px 11px;background:var(--bg)}
+.tree .nm{font-weight:600;font-size:15.5px}
+.tree .dt{display:block;font-size:13.5px;margin-top:1px}
+.tree em{display:block;margin-top:2px}
+.tree .star{background:var(--gold);color:var(--goldink);border-color:var(--goldink)}
+.tree .star em{color:var(--goldink)}
+.tree .me{box-shadow:0 0 0 3px var(--c)}
+.tree .gen{display:block;font-size:12.5px;color:var(--t);margin-top:2px}
+.rosbox{display:grid;place-items:center;margin:12px 0;border-radius:14px;background:radial-gradient(circle at 50% 50%,var(--soft),var(--bg) 72%);padding:4px}
+.rosbox svg{width:min(100%,88vh);height:auto;display:block}
+.rosbox circle{cursor:pointer}
+.rosbox text{font-size:11px;fill:var(--ink);font-family:Georgia,serif;pointer-events:none}
+.rosbox .hit{fill:transparent;cursor:pointer}
+.rosbox .lnk{fill:none;stroke-width:1.6;opacity:.75}
+.rosbox .hl{fill:none;stroke:var(--bar);stroke-width:5;opacity:.95;stroke-linecap:round}
+:root[data-theme=dark] .rosbox .hl{stroke:#ffd23f}
+.rosbox .me{fill:var(--bar);stroke:var(--bg);stroke-width:2}
+.rosbox .star{stroke:var(--goldink);stroke-width:1.5}
+.leg{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.leg button{display:flex;align-items:center;gap:7px;font-size:14.5px;min-height:40px;padding:6px 11px}
+.leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.route{max-width:470px;margin:14px 0}
+.rbox{display:block;width:100%;border:2px solid var(--c);border-radius:8px;padding:8px 11px;background:var(--bg);line-height:1.25;text-align:left;cursor:pointer}
+.rbox .nm{font-weight:600;font-size:15.5px}
+.rbox .dt{display:block;font-size:13.5px;margin-top:1px}
+.rbox em{display:block;margin-top:2px}
+.rbox .kn{margin-top:3px}
+.rbox.star{background:var(--gold);color:var(--goldink);border-color:var(--goldink)}
+.rbox.star em{color:var(--goldink)}
+.rbox.end{box-shadow:0 0 0 3px var(--c)}
+.epsep{font-family:Georgia,serif;font-size:15px;margin:14px 0 8px;padding:4px 10px;border-radius:6px;background:var(--soft);display:inline-block}
+.strip{margin-top:12px}.strip h3{font-size:15px;margin-bottom:6px}
+.strip .chips button{font-size:15px;min-height:40px;padding:7px 11px}
+.strip .star{background:var(--gold);color:var(--goldink);border-color:var(--goldink);font-weight:600}
+.step{margin-left:18px;padding:7px 0 7px 16px;border-left:3px dotted var(--line);font-size:14.5px;color:var(--t)}
+.jct{display:inline-block;font-size:12.5px;background:var(--bar);color:#fff;border-radius:5px;padding:1px 7px;margin-top:4px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.card{border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:9px;padding:12px 14px;margin:12px 0;background:var(--bg)}
+.card h3{margin-bottom:3px}.card p{font-size:15.5px;margin:5px 0}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0;font-size:14.5px}
+.sum b{font-size:20px;display:block;font-family:Georgia,serif;font-weight:400}
+.ask{background:var(--soft);border-radius:12px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;margin-top:9px}
+.row button{flex:none;background:var(--bar);color:#fff;border-color:var(--bar);font-weight:600}
+#mic{width:52px;display:grid;place-items:center;padding:0;font-size:20px}
+#mic[data-on="1"]{background:#b3123a;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.big{font-size:clamp(18px,4.2vw,22px);line-height:1.35;max-width:48ch;font-family:Georgia,serif}
+.two{display:grid;gap:9px}
+.two label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
+.note{font-size:14.5px;color:var(--t)}
+@media(min-width:780px){.two{grid-template-columns:1fr 1fr auto;align-items:end}.two button{min-width:140px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.gen2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pbox{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);cursor:pointer;min-width:152px}
+.pbox:hover{border-color:var(--bar)}
+.pbox.me{outline:2px solid var(--bar);outline-offset:-1px}
+.pbox .nm{font-weight:600}
+.pbox .dt{font-size:.82rem;color:var(--t)}
+.pbox .gen{font-size:.78rem;color:var(--t);font-style:italic}
+</style></head><body>
+<header class="band"><div class="in"><h1>L'arbre de Christophe Le Verdier</h1>
+<p>Cliquez sur un nom, ou cherchez quelqu'un : l'arbre ne garde alors que les branches qui mènent jusqu'à cette personne.</p></div></header>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>Ce que valent ces informations</h2>
+<p data-s="f"><em>Connu par la famille</em> : vous me l'avez dit. À confirmer par un acte.</p>
+<p data-s="o"><em>D'après un arbre en ligne</em> : repris d'arbres publiés, sans acte cité.</p>
+<p data-s="t"><em>À compléter</em> : lien manquant, ou dates qui se contredisent. À ne pas tenir pour un ancêtre établi.</p>
+<p data-s="v"><em>Vérifié sur les registres</em> : personne pour l'instant. Aucun acte n'a encore été lu.</p>
+<p><span class="kn">Personnage connu</span> : un ancêtre qui a laissé un nom dans l'histoire. Le lien reste à vérifier comme les autres.</p>
+<p class="note">Un trait plein voudra dire qu'un acte prouve le lien ; tous les traits sont donc en pointillé pour l'instant. Aucune date n'est donnée pour les personnes vivantes. Recherches du 22 décembre 2026.</p>
+</div></section>
+<script>
+// Données de l'arbre. Chaque lignée va du plus ancien au plus récent.
+// [nom, dates, conjoint, statut, source, remarque, célèbre]
+// statut : v vérifié sur registre · f connu par la famille · o d'après un arbre en ligne · t à compléter
+const SRC={
+ mariage:["Geneanet, arbre de Hubert Mariage","https://gw.geneanet.org/mariage?lang=fr&m=N&v=le+verdier"],
+ touvet:["Geneanet, arbre de Cédric Touvet","https://gw.geneanet.org/touvet?lang=fr&n=le+verdier&oc=0&p=loic"],
+ wikifrat:["Geneanet, arbre Fraternelle","https://gw.geneanet.org/wikifrat?lang=fr&m=N&v=de+BAILLIENCOURT+dit+COURCOL"],
+ patber:["Geneanet, arbre de patber33","https://gw.geneanet.org/patber33?lang=fr&m=N&v=du+breil+de+pontbriand"],
+ caunelaye:["Geneanet, arbre de patber33","https://gw.geneanet.org/patber33?lang=fr&m=N&v=du+breil+de+pontbriand+de+la+caunelaye"],
+ lambert:["Geneanet, arbre de brunodelambert","https://gw.geneanet.org/brunodelambert?lang=fr&m=N&v=du+breil+de+pontbriand"],
+ pierfit:["Geneanet, base collaborative Pierfit","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=du+breil+de+pontbriand"],
+ psg:["Geneanet, base Pierfit (Saint-Gilles)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=de+saint+gilles"],
+ pgu:["Geneanet, base Pierfit (du Guesclin)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=du+guesclin"],
+ plz:["Geneanet, base Pierfit (de Lauzanne)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=de+lauzanne"],
+ plg:["Geneanet, base Pierfit (de Lorgeril)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=de+lorgeril"],
+ plm:["Geneanet, base Pierfit (Le Mintier)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=le+mintier"],
+ pph:["Geneanet, base Pierfit (Poulpiquet)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=de+poulpiquet+du+halgouet"],
+ ppd:["Geneanet, base Pierfit (Perrinelle Dumay)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=de+perrinelle+dumay"],
+ pvb:["Geneanet, base Pierfit (Vernier de Byans)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=vernier+de+byans"],
+ walbaum:["Geneanet, arbre hubertwalbaum (Heidsieck)","https://gw.geneanet.org/hubertwalbaum?lang=en&m=N&v=heidsieck"],
+ garric:["Geneanet, arbre d'Alain Garric","https://gw.geneanet.org/garric?lang=fr&n=heidsieck&p=charles"],
+ robert:["Geneanet, arbre de Cédric Touvet","https://gw.geneanet.org/touvet?lang=fr&n=de+bailliencourt+dit+courcol&oc=0&p=robert"],
+ hamety:["Geneanet, arbre d'Yves Hamet","https://gw.geneanet.org/hamety?lang=en&n=du+breil+de+rays&oc=0&p=roland"],
+ carne:["Site généalogique de la famille de Carné","https://www.decarne.com/gencar/pag801.html"],
+ insee:["Fichier des décès de l'INSEE, via geneafrance","https://geneafrance.com/?n=DU+BREIL+DE+PONTBRIAND+DE+LA+CAUNELAYE"],
+ wbreil:["Wikipédia, famille du Breil de Pontbriand","https://fr.wikipedia.org/wiki/Famille_du_Breil_de_Pontbriand"],
+ wguichen:["Wikipédia, Luc Urbain du Bouëxic de Guichen","https://fr.wikipedia.org/wiki/Luc_Urbain_du_Bou%C3%ABxic_de_Guichen"],
+ wheid:["Wikipédia, Charles Heidsieck","https://en.wikipedia.org/wiki/Charles_Heidsieck"],
+ wpoul:["Wikipédia, famille de Poulpiquet","https://fr.wikipedia.org/wiki/Famille_de_Poulpiquet"],
+ wguesclin:["Wikipédia, Bertrand du Guesclin","https://fr.wikipedia.org/wiki/Bertrand_du_Guesclin"],
+ bpi:["Notice du livre « Descendance de la famille Vernier de Byans »","https://catalogue.bpi.fr/fr/document/ark:/34201/nptfl0000655949"],
+ chenri:["Geneanet, arbre de Christian Henri","https://gw.geneanet.org/chenri?lang=en&n=de+poulpiquet+du+halgouet&p=louis+francois"],
+ gguesclin:["Carnet web de généalogie, la maison du Guesclin","https://gillesdubois.blogspot.com/2008/04/la-maison-du-guesclin.html"],
+    wpierre:["Wikipédia, Pierre Le Verdier","https://fr.wikipedia.org/wiki/Pierre_Le_Verdier"],
+ wbelmesnil:["Wikipédia, Belmesnil","https://fr.wikipedia.org/wiki/Belmesnil"],
+ fratlv:["Geneanet, arbre Fraternelle (Le Verdier)","https://gw.geneanet.org/wikifrat?lang=fr&n=le+verdier&p=agnes"],
+ m8pont:["Man8rove, famille du Breil de Pontbriand","https://man8rove.com/fr/blason/8h5y261-breil-de-pontbriand"],
+ wplacide:["Wikipédia, Placide de Bailliencourt","https://fr.wikipedia.org/wiki/Placide_de_Bailliencourt"],
+ nomcourcol:["Geneanet, origine du nom de Bailliencourt","https://www.geneanet.org/nom-de-famille/de%20BAILLIENCOURT"],
+ histcourcol:["Geneanet, histoire de la famille de Bailliencourt dit Courcol","https://gw.geneanet.org/pierfit?lang=fr&n=de+la+famille+de+bailliencourt+dit+courcol&p=histoire"],
+ forumcourcol:["Forum GenNPdC, de Baillencourt dit Courcol","https://www.gennpdc.net/lesforums/lofiversion/index.php?t134757.html"],
+ racines:["Racines & Histoire, famille de Bailliencourt dit Courcol","http://racineshistoire.free.fr/LGN/PDF/Bailliencourt.pdf"],
+ mbedee:["Man8rove, famille de Bédée","https://man8rove.com/fr/famille/de-b%C3%A9d%C3%A9e"],
+ chateau:["Geneanet, arbre boisgarin (Chateaubriand)","https://gw.geneanet.org/boisgarin?lang=fr&n=de+chateaubriand&oc=0&p=francois+rene"],
+  pesterno:["Geneanet, base Pierfit (d'Esterno)","https://gw.geneanet.org/pierfit?lang=fr&n=d+esterno&oc=0&p=ferdinand"],
+ gesterno:["Geneanet, arbre d'Alain Garric","https://gw.geneanet.org/garric?lang=fr&n=d+esterno&oc=0&p=philippe"],
+ westerno:["Wikipédia, Ferdinand Charles Honoré Philippe d'Esterno","https://fr.wikipedia.org/wiki/Ferdinand_Charles_Honor%C3%A9_Philippe_d'Esterno"],
+ vesvre:["Wikipédia, château de la Vesvre","https://fr.wikipedia.org/wiki/Ch%C3%A2teau_de_la_Vesvre"],
+ pchabot:["Geneanet, base Pierfit (de Chabot)","https://gw.geneanet.org/pierfit?lang=fr&m=N&v=de+chabot"],
+ gchabot:["Geneanet, arbre d'Alain Garric","https://gw.geneanet.org/garric?lang=fr&n=de+chabot&oc=0&p=sebran"],
+ gasse:["Geneanet, arbre d'Alain Garric","https://gw.geneanet.org/garric?lang=en&n=gasse&p=charlotte+augustine"]};
+
+// side : p = côté du père · m = côté de la mère
+const LIN=[
+{k:'verdier',t:'Le Verdier',side:'p',from:'Normandie, autour de Belmesnil et de Rouen',old:'1567',
+ story:"Le nom vient du métier de verdier, l'officier des Eaux et Forêts chargé d'une verderie. Ce « Le » est l'article du métier, comme dans Le Marchand ou Le Fèvre : ce n'est pas une particule, et la famille n'a ni titre ni anoblissement connu. L'orthographe a flotté des siècles durant, au gré des curés et des notaires : Estienne, mort en 1567, s'écrit Verdier ; au XIXe siècle on trouve encore Leverdier en un seul mot. La famille tient Belmesnil, près de Dieppe, et fait commerce à Rouen. Aucune alliance n'est connue avec les du Breil de Pontbriand avant le mariage des parents de Christophe : les deux familles vivaient à quatre cents kilomètres l'une de l'autre, l'une bourgeoise et normande, l'autre noble et bretonne.",
+ refs:['wpierre','wbelmesnil','fratlv','m8pont'],
+ src:'mariage',attach:null,chain:[
+ ['Estienne Verdier','mort en 1567','Marie Le Tellier (morte en 1567)','o','','Le plus ancien Verdier retrouvé. Le nom s\'écrit encore sans « Le ».'],
+ ['Anthoine Verdier','vers 1547','Anthoinette Le Faulqueur (née vers 1549)','o'],
+ ['Anthoine Verdier','né vers 1568','Marguerite Quevillon (née en 1570)','o'],
+ ['Anthoine Le Verdier','vers 1592 – vers 1655','Marthe Duchemin (morte en 1661)','o','','Donné comme député du Tiers État.'],
+ ['François Le Verdier','1627 – 1684','Catherine Le Balleur, mariés en 1666','o'],
+ ['Isaac Le Verdier','vers 1658 – 1739','Marie Blondel (morte en 1743), mariés en 1694','o','',"L'arbre lui donne une première épouse, Catherine Trevet."],
+ ['Jacques Jean Le Verdier','1695 – 1763','Marie Suzanne Brunet (vers 1714 – 1782), mariés en 1741','o'],
+ ['Jacques Jean Michel Le Verdier','1756 – 1816','Marie Catherine Masse (1751 – 1835), mariés en 1776','o'],
+ ['Pierre Jean Le Verdier','1782 – 1846','Madeleine Le Pape (1789 – 1871), mariés en 1807','o'],
+ ['Pierre Thomas Narcisse Le Verdier','1812 – 1887','Mélanie Piperey de Marolles (1830 – 1874)','o'],
+ ['Thomas Amédée Le Verdier','1859 – 1927','Charlotte Gasse (1861 – 1928), mariés en 1881','o','fratlv',"Son frère aîné Pierre (1854-1935) est la figure publique de la famille : avocat à la cour d'appel de Rouen, historien, président de l'Académie des sciences, belles-lettres et arts de Rouen puis de la Société de l'histoire de Normandie, conseiller général de la Seine-Inférieure et maire de Belmesnil de 1903 à sa mort, au château de Belmesnil. Né Jacques Pierre Gabriel Leverdier, en un seul mot."],
+ ['Maurice Le Verdier','1895 – 1950','Nicole Rambaud (1898 – 1976), mariés en 1924','o'],
+ ['Yves Le Verdier','1925 – 2004','Nicole de Bailliencourt dit Courcol, mariés en 1948','f','','Né à Paris 9e, mort à Belmesnil, en Seine-Maritime.'],
+ ['Loïc Le Verdier','1950 – 2014','Régine du Breil de Pontbriand de La Caunelaye','o'],
+ ['Christophe Le Verdier','','','f','','Le point de départ de cet arbre.']]},
+
+{k:'gasse',t:'Gasse',side:'p',from:'Sotteville-lès-Rouen, en Normandie',old:'vers 1790',
+ story:"Une famille de la région de Rouen, entrée dans les Le Verdier par le mariage de Charlotte en 1881.",
+ src:'gasse',attach:['verdier',11],chain:[
+ ['Charles Gasse','né en 1790','Émilie Hervieux (née en 1798)','o'],
+ ['Charles Émile Gasse','né en 1822','Marie Augustine Viel (née en 1832)','o'],
+ ['Charlotte Augustine Gasse','1861 – 1928','Thomas Amédée Le Verdier, mariés en 1881','o','','Née à Sotteville-lès-Rouen, morte à Paris.']]},
+
+{k:'courcol',t:'Bailliencourt dit Courcol',side:'p',from:"Bailliencourt, en Artois, puis Douai",old:'1601',
+ story:"Famille du sud de l'Artois et du Ponthieu, installée au XIXe siècle à Douai, dans le textile. Bailliencourt est une terre, aujourd'hui sur la commune de Puisieux, dans le Pas-de-Calais. Reste le « dit Courcol », sur lequel deux versions s'affrontent. La tradition familiale raconte qu'en 1419, près d'Abbeville, Baudouin de Bailliencourt releva l'enseigne du duc de Bourgogne Philippe le Bon ; le duc, lui frappant l'épaule, lui aurait lancé « Tu es un gentil Court Col », parce qu'il était petit et le cou ramassé. Les linguistes, eux, y voient simplement un sobriquet de voisinage désignant un homme au cou court, comme le Courtecuisse voisin, porté en Artois dès le XIIIe siècle. Des généalogistes vont plus loin : pour eux les Courcol étaient le vrai nom d'une famille qui acheta la terre de Bailliencourt vers 1400, et la légende du duc aurait servi, plus tard, à faire passer leur patronyme pour un simple surnom. Ils relèvent qu'aucune attestation ducale n'a jamais été produite et que le récit n'apparaît pas avant 1619. Dans les actes, entre 1400 et 1600, la famille ne signe que « Courcol » ; c'est une sentence des élus d'Artois, en 1588, qui lui fait reprendre le double nom. La filiation prouvée, elle, ne remonte pas au-delà du milieu du XIVe siècle.",
+ refs:['wplacide','nomcourcol','histcourcol','forumcourcol','racines'],
+ src:'wikifrat',attach:['verdier',13],chain:[
+ ['Jacques-Simon de Bailliencourt dit Courcol','né en 1380','Barbe ou Marie de Beauffort','t','racines','Lien avec la suite non établi. La filiation prouvée de la famille ne remonte pas au-delà du milieu du XIVe siècle.'],
+ ['Pierre dit Rodicque de Bailliencourt dit Courcol','1400 – 1465','Marguerite de Gouy','t','',"Il aurait eu son fils à 15 ans, ce qui est peu vraisemblable."],
+ ['Jean de Bailliencourt dit Courcol','1415 – 1490','Marguerite de La Couronne','t'],
+ ['Jean de Bailliencourt dit Courcol','vers 1445 – 1501','Jeanne de Beauffort, mariés en 1468','t'],
+ ['Philippe de Bailliencourt dit Courcol','1472 – 1533','Jeanne de Lucienne','t'],
+ ['Pierre de Bailliencourt dit Courcol','vers 1500 – 1548','Jeanne Bruyant','t'],
+ ['François de Bailliencourt dit Courcol','vers 1550 – 1579','Jeanne de Bonnières','t','',"Né après la mort de son père : la chaîne est fausse quelque part."],
+ ['Charles de Bailliencourt dit Courcol','vers 1580 – 1599','Catherine Lamiot','t','',"Mort deux ans avant la naissance de son fils Philippe."],
+ ['Philippe de Bailliencourt dit Courcol','1601 – 1659','Catherine Boucher (morte en 1655)','o','',"Le plus ancien dont le rattachement tienne debout."],
+ ['Jérôme de Bailliencourt dit Courcol','1648 – 1712','Catherine Rose Ledru (1646 – 1726)','o'],
+ ['Jérôme de Bailliencourt dit Courcol','1676 – 1748','Marie Anne Ledru (1685 – 1720)','o'],
+ ['Jean Baptiste de Bailliencourt dit Courcol','1714 – 1764','Marie Madeleine de Ruy (1710 – 1759), mariés en 1740','o'],
+ ['Placide de Bailliencourt dit Courcol','1750 – 1810','Ghislaine Prévost (1753 – 1832), mariés en 1775','o'],
+ ['Rodolphe de Bailliencourt dit Courcol','1791 – 1857','Omérine Rousselle (1797 – 1875), mariés en 1817','o'],
+ ['Charles de Bailliencourt dit Courcol','1826 – 1893','Marie Émilie Butruille (1833 – 1916), mariés à Douai en 1853','o'],
+ ['Ferdinand de Bailliencourt dit Courcol','1856 – 1938','Émilie Heidsieck (1860 – 1942), mariés à Reims en 1882','o','','Filateur à Douai.'],
+ ['Robert de Bailliencourt dit Courcol','1883 – 1969','Charlotte Vernier de Byans (1889 – 1974), mariés en 1919','o','',"Aviateur pendant la Première Guerre mondiale, à l'époque où l'aéroplane entrait tout juste dans l'armée. Il épouse en 1919 Charlotte Vernier de Byans, la fille du général.",1],
+ ['Nicole de Bailliencourt dit Courcol','1925 – 2016','Yves Le Verdier, mariés en 1948','f']]},
+
+{k:'heidsieck',t:'Heidsieck',side:'p',from:'Westphalie, en Allemagne, puis Reims',old:'vers 1610',
+ story:"Partis de Westphalie, les Heidsieck s'installent à Reims à la fin du XVIIIe siècle et y font du champagne. Charles Camille fonde sa propre maison en 1851 et devient « Champagne Charlie » en Amérique. Sa fille Émilie épouse un Bailliencourt en 1882.",
+ src:'walbaum',attach:['courcol',16],chain:[
+ ['Lüdecke Heidsieck','vers 1610 – vers 1677','Marie Bensieck (vers 1630 – 1697), mariés en 1654','o','','Le plus ancien Heidsieck retrouvé, en Allemagne.'],
+ ['Heinrich Heidsieck','1655 – 1722','Margarete Elisabeth Heimann, puis Anna Margarete Arcularius','o'],
+ ['Friedrich Heinrich Heidsieck','1705 – 1772','Dorothea Elisabeth Thorbecke (1716 – 1805), mariés en 1737','o','',"Son fils Florens-Louis fonde en 1785 la maison devenue Piper-Heidsieck."],
+ ['Johannes Caspar Gerhard Heidsieck','1757 – 1808','Louise Charlotte Christine Schultze (1764 – 1840), mariés en 1787','o'],
+ ['Charles-Henri Heidsieck','1790 – 1824','Émilie Henriot (1798 – 1873), mariés en 1818','o','','Négociant en vins de Champagne, mort à 34 ans.'],
+ ['Charles Camille Heidsieck','1822 – 1893','Amélie Henriot (1828 – 1909), mariés en 1850','o','',"Il débute chez Piper-Heidsieck, puis fonde sa propre maison à Reims en 1851, à 29 ans, avec son beau-frère Ernest Henriot. Il part vendre son champagne en Amérique, où on le surnomme « Champagne Charlie ». En juillet 1862, en pleine guerre de Sécession, il est arrêté comme espion alors qu'il gagne La Nouvelle-Orléans. À sa mort en 1893, la maison est florissante. Ses descendants la gardent jusqu'en 1976 : elle passe alors à Joseph Henriot, de la famille alliée, qui la revend neuf ans plus tard à Rémy Martin. Depuis 2011 elle appartient au groupe EPI. Votre branche en était sortie bien avant, dès le mariage d'Émilie en 1882.",1],
+ ['Émilie Heidsieck','1860 – 1942','Ferdinand de Bailliencourt dit Courcol, mariés en 1882','o','','Née à Reims, morte à Douai.']]},
+
+{k:'vernier',t:'Vernier de Byans',side:'p',from:'Salins-les-Bains, en Franche-Comté',old:'1451',
+ story:"Citée dès 1413 à Salins, la famille est anoblie en 1762. Un livre lui est consacré, écrit par un Bailliencourt. On y croise un Pierre Vernier à qui l'on doit le « vernier », l'échelle graduée du pied à coulisse, et Joseph Hyacinthe, général sous Napoléon III.",
+ src:'pvb',attach:['courcol',17],chain:[
+ ['Philippe Vernier','né en 1451','Nicole de Meix','t','bpi',"Donné comme la souche de la famille, qui vivait à Bolandoz en 1510. Les générations jusqu'à Denis manquent ici."],
+ ['Denis Bonaventure Vernier de Byans','1689 – 1761','Denise Thérèse de La Garde (vers 1702 – 1782), mariés en 1731','o','','Seigneur de Byans.'],
+ ['Charles Guillaume Vernier de Byans','1732 – 1808','Anne Geneviève Bouchet du Paroy (morte en 1795), mariés en 1763','o','',"Seigneur de Byans et d'Usiers, lieutenant des maréchaux de France."],
+ ['Benoît Vernier de Byans','1772 – 1844','Reine Antoinette Bousson (vers 1770 – 1849), mariés en 1804','o','','Chevalier de la Légion d\'honneur.'],
+ ['Joseph Hyacinthe Vernier de Byans','1805 – 1878','Clotilde Francès, puis Aspasie Virginie Francès (1820 – 1901) en 1838','o','',"Entré à Saint-Cyr vers 1821, officier d'infanterie, il devient général de brigade sous Napoléon III et commandeur de la Légion d'honneur. Né à Goux-les-Usiers, dans le Doubs, mort à Cambounès, dans le Tarn. Veuf de Clotilde Francès, il épouse en 1838 sa sœur Aspasie.",1],
+ ['Charles Stanislas Vernier de Byans','1846 – 1925','Constance Petitjean (1855 – 1915), mariés en 1877','o'],
+ ['Charlotte Vernier de Byans','1889 – 1974','Robert de Bailliencourt dit Courcol, mariés en 1919','o','','Née à Castres, morte à Rouen.']]},
+
+{k:'pontbriand',t:'du Breil de Pontbriand',side:'m',from:'Bretagne, autour de Dinan et de Corseul',old:'vers 1370',
+ story:"Une famille bretonne d'ancienne chevalerie, dont la filiation suivie commence avec Roland, marié avant 1399. Elle tient Pontbriand à partir de 1556 ; en 1590 le château soutient un siège de vingt et un jours. La branche de La Caunelaye vit à Corseul, près de Dinan.",
+ src:'patber',attach:['verdier',14],chain:[
+ ['Guillaume du Breil','cité au XIIIe siècle','','t','carne','Donné comme sénéchal de Penthièvre. Le rattachement est confus dans la source.'],
+ ['Colin du Breil','vers 1215 – 1276',"Marguerite d'Aubigné, mariés en 1249",'t','carne','Plus de 75 ans le séparent de la génération suivante : un maillon manque.'],
+ ['Gauvain du Breil','mort après 1351','','t','carne'],
+ ['Jean du Breil','vers 1340 – vers 1380','Gervaise Le Borgne, mariés en 1360','t','carne','Antérieur à la filiation considérée comme prouvée.'],
+ ['Roland Ier du Breil, seigneur de Chalonge','vers 1370 – vers 1430','Olive du Chastel, mariés avant 1399','o','wbreil',"La filiation suivie et prouvée de la famille commence avec lui, d'après Wikipédia."],
+ ['Roland II du Breil, seigneur de Rays','mort en 1502','Plusieurs mariages successifs','o','hamety',"Sénéchal de Dinan puis de Rennes, il est l'un des deux présidents installés à la création du parlement de Bretagne, vers 1488, et président du parlement de Bordeaux. Son frère Olivier était sénéchal de Rennes et juge universel de Bretagne. C'est de lui que descendent les du Breil de Pontbriand.",1],
+ ['Guyon du Breil, seigneur de la Plussinais','dates non trouvées','','t','pierfit','Placé ici par estimation, entre son père et son fils.'],
+ ['Julien du Breil de Pontbriand','vers 1515 – 1587','Marie Ferré','o','pierfit','Il achète les seigneuries de Pontbriand et de la Mettrie en 1556.'],
+ ['Jean du Breil de Pontbriand','mort en 1612','Claude Bruslon en 1574, puis Julienne de Launay','o','lambert',"Chevalier de l'Ordre du roi. C'est son château de Pontbriand qui résiste au siège de 1590."],
+ ['René du Breil de Pontbriand','vers 1575 – 1664','Jacquemine de Guemadeuc, mariés en 1608','o','lambert'],
+ ['Tanneguy du Breil de Pontbriand','1612 – 1667','Marguerite Bernard, mariés en 1649','o','lambert','Comte de Pontbriand.'],
+ ['Anne du Breil de Pontbriand','1658 – 1698','Marguerite Ferron, mariés en 1682','o','lambert',"Anne est ici un prénom d'homme, ce qui était courant."],
+ ['François Louis Mathurin du Breil de Pontbriand','1688 – 1767','Marie-Anne de Saint-Gilles, mariés en 1714','o','pierfit','Né au château de Monterfil, mort à La Caunelaye. Vicomte, lieutenant-colonel.'],
+ ['Joseph Victor du Breil de Pontbriand','1724 – 1784','Agathe du Plessis de Grenédan (1746 – 1794), mariés à Rennes en 1769','o','pierfit','Né à Plancoët, mort à Dinan. Page du prince de Condé, capitaine de cavalerie.'],
+ ['Augustin du Breil de Pontbriand','1772 – 1852','Renée Hay de Bonteville (1770 – 1854), mariés en 1797','o','patber',"Émigré pendant la Révolution, chevalier de Saint-Louis."],
+ ['Achille Marie du Breil de Pontbriand','1802 – 1868','Françoise de la Forest de Lesnouën (1804 – 1892), mariés en 1835','o','patber','Né au château de La Caunelaye, mort à Monterfil.'],
+ ['Achille Marie Joseph du Breil de Pontbriand','1844 – 1921','Julie Le Mintier du Plessix (1838 – 1921), mariés en 1876','o','caunelaye','Capitaine pendant la guerre de 1870, puis maire de Corseul.'],
+ ['Xavier du Breil de Pontbriand de La Caunelaye','1878 – 1948','Noémie de Poulpiquet du Halgouët, mariés en 1905','o','caunelaye','Né à Pleugueneuc. Sous-officier de cavalerie, maire de Corseul.'],
+ ['Hervé du Breil de Pontbriand de La Caunelaye','1915 – 2005','Béatrix de Lauzanne, mariés en 1946','f','insee','Né à Corseul, mort à Paris 18e.'],
+ ['Régine du Breil de Pontbriand de La Caunelaye','','Loïc Le Verdier','o','touvet']]},
+
+{k:'saintgilles',t:'de Saint-Gilles',side:'m',from:'Romillé et Perronnay, en Ille-et-Vilaine',old:'avant 1272',
+ story:"Une lignée bretonne suivie depuis Tison, mort en 1272, ce qui en fait la plus ancienne de tout l'arbre. Les Saint-Gilles tiennent Perronnay et Romillé. Marie-Anne, née au château de Perronnay, épouse un du Breil de Pontbriand en 1714.",
+ src:'psg',attach:['pontbriand',13],chain:[
+ ['Tison de Saint-Gilles','mort en 1272','Agathe de La Barre','t','','Le plus ancien nom de tout cet arbre. Les premières générations sont à prendre avec prudence.'],
+ ['Bertrand de Saint-Gilles','XIIIe siècle','Jeanne de Montfort','t'],
+ ['Rodolphe de Saint-Gilles','XIVe siècle','','t'],
+ ['Eon de Saint-Gilles','XIVe siècle','Perrine de Couesbouc','t'],
+ ['Jean de Saint-Gilles','XVe siècle','Jeanne de Mongermont','t'],
+ ['Guillaume de Saint-Gilles','XVe siècle','Jeanne de La Vallée Saint-Jouan','t'],
+ ['Robert de Saint-Gilles','XVe siècle','Louise de Vaunoise','t'],
+ ['Gilles de Saint-Gilles','XVIe siècle','Jeanne Ratton','t'],
+ ['Olivier de Saint-Gilles','vers 1543','Gillette Aubault','o'],
+ ['Gilles de Saint-Gilles, seigneur de Perronnay','XVIIe siècle','Louise Thomas de La Caunelaye','o'],
+ ['Jean de Saint-Gilles','mort en 1683','Renée du Breil de Pontbriand (1618 – 1713), mariés en 1639','o','','Déjà un mariage entre les deux familles, trois générations plus tôt.'],
+ ['René Nicolas de Saint-Gilles','1642 – 1669','Françoise du Boisbaudry (1644 – 1675), mariés en 1662','o'],
+ ['Jean-Baptiste de Saint-Gilles','1664 – 1693','Sainte du Guesclin, mariés à Rennes en 1688','o','','Mort à 29 ans, la même année que sa femme.'],
+ ['Marie-Anne de Saint-Gilles','1693 – 1772','François Louis Mathurin du Breil de Pontbriand, mariés en 1714','o','','Née au château de Perronnay, à Romillé, morte à Dinan.']]},
+
+{k:'guesclin',t:'du Guesclin',side:'m',from:'Broons et Trémeur, près de Dinan',old:'XIIIe siècle',
+ story:"La famille du connétable Bertrand du Guesclin. La branche d'où descend l'arbre est celle de La Roberie, fondée par un oncle du connétable. Sainte du Guesclin, la dernière de la lignée ici, épouse un Saint-Gilles en 1688.",
+ src:'pgu',attach:['saintgilles',13],chain:[
+ ['Bertrand du Guesclin','XIIIe siècle','','t','','Les premières générations sont douteuses.'],
+ ['Pierre du Guesclin','mort en 1234','','t'],
+ ['Bertrand du Guesclin','XIIIe siècle','Mahaut de Dol','t'],
+ ['Robert du Guesclin','vers 1260','Jeanne de Broöns','t'],
+ ['Guillaume Ier du Guesclin, seigneur de Broons','vers 1275 – 1338','Alix de Dinan, ou Julienne de Beaumont selon les sources','o','',"C'est le grand-père du connétable Bertrand du Guesclin."],
+ ['Bertrand du Guesclin, seigneur du Vauruzé','mort en 1369','Thomasse Le Blanc, dame de La Roberie','o','gguesclin',"Seigneur du Vauruzé, à Trémeur. Il est l'oncle du connétable Bertrand du Guesclin, le vainqueur des Anglais devenu connétable de France : leur ancêtre commun est Guillaume, seigneur de Broons. La terre de La Roberie entre dans la famille par sa femme Thomasse Le Blanc, et c'est par lui, non par le connétable, que descend votre lignée.",1],
+ ['Olivier du Guesclin','mort en 1397','Jeanne de Bouillé, mariés en 1365','o','','Cousin germain du connétable.'],
+ ['Guillaume II du Guesclin','vers 1398','Fleurie Morin de la Porte','o'],
+ ['Jean du Guesclin','vers 1430','Jeanne de Sévigné, mariés en 1430','o'],
+ ['Guillaume III du Guesclin','vers 1460','Jeanne de la Motte de Gennes','o'],
+ ["Bertrand l'Aîné du Guesclin",'mort en 1541','Renée du Houssard, mariés en 1505','o'],
+ ['René Ier du Guesclin','mort en 1561','Jeanne des Vaux, mariés en 1539','o'],
+ ['Bertrand du Guesclin','mort en 1586','Julienne du Chastellier, mariés en 1566','o','',"Chevalier de l'ordre du roi, capitaine de la noblesse de Rennes en 1575."],
+ ['César du Guesclin','mort en 1637','Jacquemine Le Garangier, mariés en 1610','o'],
+ ['Bertrand du Guesclin, seigneur de La Roberie','mort en 1677','Renée Pépin du Fretay (vers 1629 – 1724)','o'],
+ ['Sainte du Guesclin','1667 – 1693','Jean-Baptiste de Saint-Gilles, mariés en 1688','o','','Baptisée à Paris, inhumée à Romillé. Morte à 26 ans.']]},
+
+{k:'poulpiquet',t:'de Poulpiquet du Halgouët',side:'m',from:'Plouzané, dans le Finistère, puis Guémené-Penfao',old:'XVe siècle',
+ story:"Une famille bretonne dont la filiation est suivie depuis 1395. Elle s'installe au château de Juzet, à Guémené-Penfao, où naissent trois générations de comtes du Halgouët. Noémie épouse un du Breil de Pontbriand en 1905.",
+ src:'chenri',attach:['pontbriand',18],chain:[
+ ["Guyomarc'h de Poulpiquet",'XVe siècle','Catherine de Sainerry','t','','Le plus ancien de la lignée donnée par cet arbre.'],
+ ['Jean de Poulpiquet','XVe siècle','Oderne de La Mazelière','t'],
+ ['Bernard de Poulpiquet','mort avant 1483','Jeanne de Touronce, mariés en 1447','o'],
+ ['Hervé de Poulpiquet','mort vers 1511','Catherine de Kerlorec','o'],
+ ['Jehan de Poulpiquet, seigneur du Halgouët','XVIe siècle','Anne de Keranrais','o'],
+ ['Prigent de Poulpiquet','XVIe siècle','Isabelle Mol (morte en 1571)','o'],
+ ['Guillaume de Poulpiquet','mort vers 1626',"Marie de Penmarc'h",'o'],
+ ['Hervé de Poulpiquet','vers 1586 – 1645','Jeanne de Kéroulas','o'],
+ ['Bernard de Poulpiquet','mort en 1674',"Françoise d'Aiguillon (morte en 1680), mariés en 1644",'o'],
+ ['Louis-François de Poulpiquet','1653 – 1707','Anne Bonnier (1659 – 1723)','o'],
+ ['François-Jean de Poulpiquet','1687 – 1744',"Marie Gabrielle de L'Escu (1700 – 1783), mariés en 1725",'o'],
+ ['Louis-Constant de Poulpiquet','1728 – 1793','Élisabeth Bertrand de Coeuvres (1740 – 1788), mariés en 1762','o'],
+ ['Louis-François de Poulpiquet','1763 – 1806','Jeanne Picaud de Quéhéon (1768 – 1839), mariés en 1786','o','','Né à Nantes. Conseiller au Parlement.'],
+ ['Louis-Menou de Poulpiquet','1787 – 1848','Rosalie de Bédée du Moulin-Tizon (1798 – 1837), mariés en 1817','o','','Comte du Halgouët.'],
+ ['Eugène de Poulpiquet du Halgouët','1823 – 1896','Amicie de Gibon (1828 – 1878), mariés en 1849','o','','Né et mort au château de Juzet, à Guémené-Penfao.'],
+ ['Amaury de Poulpiquet du Halgouët','1852 – 1939','Marie de La Touche-Limouzinière (1861 – 1919), mariés en 1884','o','','Né et mort au château de Juzet, comme son père.'],
+ ['Noémie de Poulpiquet du Halgouët','1884 – 1961','Xavier du Breil de Pontbriand, mariés en 1905','o','','Les sources hésitent entre 1884 et 1885, et entre deux lieux de naissance.']]},
+
+{k:'lemintier',t:'Le Mintier',side:'m',from:'La Villésion et Léhélec, en Bretagne',old:'XIVe siècle',
+ story:"Une lignée bretonne suivie depuis le XIVe siècle, seigneurs de La Villésion puis de Léhélec. Julie épouse un du Breil de Pontbriand en 1876.",
+ src:'plm',attach:['pontbriand',17],chain:[
+ ['Charles Le Mintier','XIVe siècle',"Julienne d'Acigné",'t'],
+ ['Honoré Le Mintier','vers 1330','Olive Visdelou','t'],
+ ['Charles Le Mintier, seigneur de La Villésion','XIVe siècle','','t'],
+ ['Pierre Le Mintier','XVe siècle','Marie de La Motte','t'],
+ ['Pierre Le Mintier, seigneur de La Villésion','XVe siècle','Marguerite Budes','t'],
+ ['Thomas Le Mintier','XVIe siècle','Jeanne Gautron','t'],
+ ['Antoine Le Mintier','mort en 1575','Marguerite Le Mintier','o'],
+ ['Jean Le Mintier','mort en 1621','Olive Richard','o','',"Son fils meurt avant lui d'après la source : une date est fausse."],
+ ['François Le Mintier','mort en 1616','Isabeau Jouan','t'],
+ ['Pierre Le Mintier, sieur de Léhélec','1593 – 1628','Françoise de La Haye (morte en 1652), mariés en 1616','o'],
+ ['Jean Le Mintier, sieur de Léhélec','1620 – 1670','Olive Pasquier (morte en 1678), mariés en 1656','o'],
+ ['Nicolas Marie Le Mintier','né en 1666','Marguerite Thérèse Le Quinio (morte en 1721), mariés en 1705','o'],
+ ['François Joseph Le Mintier','XVIIIe siècle','Marie Anne Mathurine de Gourden, mariés en 1740','o'],
+ ['Gabriel Marie Le Mintier','né en 1743',"Marie Louise Olive du Bouëxic, mariés en 1768",'o'],
+ ['Sévère Le Mintier','1773 – 1843','Augustine de Forsanz (née en 1780)','o'],
+ ['Edmond Le Mintier','1802 – 1894','Julie de Lorgeril, mariés à Rennes en 1831','o'],
+ ['Julie Le Mintier du Plessix','1838 – 1921','Achille Marie Joseph du Breil de Pontbriand, mariés en 1876','o']]},
+
+{k:'lorgeril',t:'de Lorgeril',side:'m',from:'Bretagne',old:'vers 1311',
+ story:"Famille bretonne suivie depuis Olivier, mort vers 1311. Au XIXe siècle, Louis François est député d'Ille-et-Vilaine et conseiller général. Sa fille Julie épouse Edmond Le Mintier en 1831.",
+ src:'plg',attach:['lemintier',16],chain:[
+ ['Olivier de Lorgeril','mort vers 1311','','t'],
+ ['Guillaume Ier de Lorgeril','mort en 1394','Jeanne de Coëtquen','o'],
+ ['Olivier de Lorgeril','XVe siècle','Marguerite Bodin du Mottey','o'],
+ ['Guillaume II de Lorgeril','1392 – 1424',"Anne d'Espinay, mariés en 1411",'o'],
+ ['Jean de Lorgeril','XVe siècle','Jeanne de Trégouët, mariés en 1431','o'],
+ ['Jean de Lorgeril','XVIe siècle','','t','',"Donné comme la souche possible de la branche subsistante."],
+ ['Guillaume de Lorgeril','vers 1561','Jeanne de Boisadam','t','','Les dates des générations voisines ne concordent pas.'],
+ ['François de Lorgeril','XVIe siècle','Julienne Rouxel','t'],
+ ['Christophe de Lorgeril','mort vers 1555','Guyonne Questier','t'],
+ ['Joachim de Lorgeril','mort en 1585','Marguerite Rouxel','o'],
+ ['Charles de Lorgeril','1574 – 1648','Louise des Rondiers, mariés en 1599','o'],
+ ['Jacques de Lorgeril','vers 1600 – 1673','Renée Birée, mariés en 1625','o'],
+ ['Toussaint de Lorgeril','vers 1632 – 1686','Marie Durand (1663 – 1727), mariés en 1679','o'],
+ ['Louis François de Lorgeril','1681 – 1756','Marie Magdeleine de Géraldin (1686 – 1725), mariés en 1705','o'],
+ ['Jean Thomas Baptiste de Lorgeril','1709 – 1779','Magdeleine de Warignies, puis Louise de Kermarec','o'],
+ ['Louis François de Lorgeril','1778 – 1842',"Julie de La Forest d'Armaillé (1790 – 1862), mariés en 1806",'o','',"Conseiller général de 1811 à 1831, puis député d'Ille-et-Vilaine en 1828, sous la Restauration. Veuf très jeune de Sophie de Bizemont, il se remarie en 1806 avec Julie de La Forest d'Armaillé.",1],
+ ['Julie de Lorgeril','1806 – 1886','Edmond Le Mintier, mariés en 1831','o']]},
+
+{k:'lauzanne',t:'de Lauzanne',side:'m',from:'Bretagne, autour de Morlaix',old:'XVIe siècle',
+ story:"La famille s'établit en Bretagne, à Morlaix. Toussaint épouse en 1780 la fille unique à descendance de l'amiral de Guichen. Béatrix, la dernière de la lignée ici, épouse Hervé du Breil de Pontbriand en 1946.",
+ src:'plz',attach:['pontbriand',19],chain:[
+ ['Jehan de Lauzanne','XVIe siècle','','t','','Le plus ancien de la lignée donnée par cet arbre.'],
+ ['Pierre de Lauzanne','XVIe siècle','Une demoiselle Barton de Montbas','t'],
+ ['Jacques de Lauzanne','XVIe siècle','Françoise de Malleret, mariés en 1535','o'],
+ ['François de Lauzanne','XVIe siècle','Françoise de Vichy, mariés en 1584','o'],
+ ['Pierre de Lauzanne','XVIIe siècle','Louise de Hautefaye','o'],
+ ['Sébastien de Lauzanne','1627 – 1695','Anne de Porcaro en 1664, puis Anne de Kerleau en 1680','o'],
+ ['Joseph Marie de Lauzanne','1684 – 1749','Catherine Leroux de Kerninon, mariés en 1718','o'],
+ ['Jean Baptiste de Lauzanne','1718 – 1781','Claudine Jeanne de Launay, mariés en 1750','o'],
+ ['Toussaint de Lauzanne','1754 – 1824','Françoise Félicité du Bouëxic de Guichen, mariés à Morlaix en 1780','o','','Né à Sainte-Tréphine, mort à Morlaix.'],
+ ['Michel-François de Lauzanne','1783 – 1866','Mathilde Robinet de La Touraille (1798 – 1886), mariés en 1817','o'],
+ ['Gustave de Lauzanne','1818 – 1867','Pauline de Lauzanne (1829 – 1887), mariés en 1849','o','','Comte de Lauzanne. Il épouse une cousine du même nom.'],
+ ['Paul de Lauzanne','1855 – 1939','Angèle Nicol de La Belleissue (morte en 1929), mariés en 1885','o','','Vicomte de Lauzanne.'],
+ ['Paul de Lauzanne','1888 – 1985','Anne de Perrinelle Dumay, mariés en 1922','o','','Il a vécu 97 ans.'],
+ ['Béatrix de Lauzanne','1923 – 1963','Hervé du Breil de Pontbriand, mariés en 1946','f','','Morte à 40 ans.']]},
+
+{k:'guichen',t:'du Bouëxic de Guichen',side:'m',from:'Pays de Guichen, en Ille-et-Vilaine',old:'1668',
+ story:"Une famille bretonne qui donne à la marine royale l'amiral de Guichen, adversaire des Anglais pendant la guerre d'indépendance américaine. De ses huit enfants, seule Françoise a eu une descendance : la nôtre.",
+ src:'wguichen',attach:['lauzanne',9],chain:[
+ ['Luc François du Bouëxic, seigneur de Guichen','1668 – 1735','Julienne Thérèse de La Jaille, mariés à Rennes en 1707','o','','Capitaine au régiment de Béarn.'],
+ ['Luc Urbain du Bouëxic, comte de Guichen','1712 – 1790','Jeanne Félicité de Rollon (1727 – 1767), mariés en 1751','o','',"Entré dans la marine en 1730, il y sert cinquante-trois ans. Lieutenant général des armées navales en 1779, il remplace d'Estaing au commandement des Antilles et affronte l'amiral Rodney trois fois en un mois au printemps 1780, dont la bataille de la Martinique le 17 avril. Chevalier de Saint-Louis et du Saint-Esprit, élu membre étranger de l'American Philosophical Society en 1785. Né à Fougères, mort à Morlaix.",1],
+ ['Françoise Félicité du Bouëxic de Guichen','1753 – 1835','Toussaint de Lauzanne, mariés en 1780','o','','Née et morte à Morlaix. Seule des huit enfants de l\'amiral à laisser une descendance.']]},
+
+{k:'bedee',t:'de Bédée',side:'m',from:'Bédée et La Bouëtardais, en Bretagne',old:'1696',
+ story:"Une famille bretonne du pays de Dinan. Apolline de Bédée, la sœur de votre aïeul Alexis Louis, a épousé en 1753 René-Auguste de Chateaubriand : elle est la mère de l'écrivain. Chateaubriand est donc le cousin germain de votre ancêtre François Jean.",
+ src:'mbedee',attach:['poulpiquet',14],chain:[
+ ['Ange-Annibal de Bédée','1696 – 1761','Bénigne de Ravenel du Boisteilleul (1698 – 1795), mariés en 1720','o','',"Chevalier, seigneur de La Bouëtardais, en pays de Dinan. C'est le grand-père maternel de Chateaubriand : sa fille Apolline épouse en 1753 René-Auguste de Chateaubriand, comte de Combourg. L'écrivain le nomme dans les Mémoires d'outre-tombe.",1],
+ ['Alexis Louis de Bédée','1739 – 1794','Françoise Thérèse Brunet (1734 – 1794), dame du Moulin-Tizon, mariés en 1770','o','chateau',"Sa sœur aînée Apolline est la mère de François-René de Chateaubriand. L'écrivain est donc le cousin germain de son fils François Jean, votre ancêtre direct.",1],
+ ['François Jean de Bédée du Moulin-Tizon','1777 – 1854','Marguerite du Boishamon (1775 – 1831), mariés en 1796','o','',"Lieutenant-colonel d'infanterie. Cousin germain de Chateaubriand."],
+ ['Rosalie Marie de Bédée','1798 – 1837','Louis-Menou de Poulpiquet du Halgouët, mariés en 1817','o']]},
+
+{k:'chabot',t:'de Chabot',side:'m',from:'Le Gault-du-Perche et le Morvan',old:'1796',
+ story:"Une branche de la vieille famille de Chabot. Régine naît au château de la Vesvre, en Morvan, et épouse Maurice de Perrinelle Dumay en 1892.",
+ src:'pchabot',attach:['perrinelle',5],chain:[
+ ['Augustin François de Chabot','1796 – 1864','Hortense de Magny (1812 – 1878), mariés en 1830','o','gchabot','Maire du Gault.'],
+ ['Gontran de Chabot','1837 – 1909',"Amélie d'Esterno (1843 – 1911), mariés en 1868",'o','gchabot','Maire du Gault, propriétaire des Radrets.'],
+ ['Régine de Chabot','1871 – 1956','Maurice de Perrinelle Dumay, mariés en 1892','o','','Née au château de la Vesvre, à La Celle-en-Morvan, en Bourgogne, la maison de sa mère.']]},
+
+{k:'esterno',t:"d'Esterno",side:'m',from:'Dijon et le Morvan, en Bourgogne',old:'XVIIIe siècle',
+ story:"Voilà d'où vient la Bourgogne dans votre arbre. Les comtes d'Esterno sont une famille de Dijon, installée au château de la Vesvre, à La Celle-en-Morvan. Amélie d'Esterno épouse Gontran de Chabot en 1868 : leur fille Régine naît à la Vesvre, et c'est elle qui, en épousant un Perrinelle Dumay, fait entrer le Morvan dans la famille. Ni les Pontbriand ni les Perrinelle n'ont d'attache bourguignonne propre : tout passe par ce mariage.",
+ src:'pesterno',attach:['chabot',2],chain:[
+ ["Philippe Joseph d'Esterno",'XVIIIe siècle',"Gabrielle d'Arvisenet, dame de Lavans",'o','','Comte d\'Esterno.'],
+ ["Philippe Antoine Joseph Régis d'Esterno",'1741 – 1790',"Adélaïde Hennequin d'Ecquevilly",'o','',"Comte d'Esterno, baron de Montfort, ministre plénipotentiaire de France."],
+ ["Ferdinand d'Esterno",'1771 – 1805','Laurence Richard de Montaugé (née en 1783), mariés à Dijon en 1805','o','','Chevalier de l\'ordre de Malte. Mort à Dijon quelques mois après son mariage.'],
+ ["Ferdinand Philippe d'Esterno",'1805 – 1883','Eulalie de Beaupoil de Saint-Aulaire (1813 – 1898), mariés en 1838','o','westerno',"Sans doute l'ancêtre le plus étonnant de votre arbre. Cinquième comte d'Esterno, né à Dijon, élevé par sa mère, attaché d'ambassade à Dresde, puis agronome au château de la Vesvre. En 1864 il publie « Du vol des oiseaux », le premier travail scientifique sur l'effet du vent sur une aile, et dépose la même année le brevet d'une machine à voler dont les ailes changeaient d'incidence, exactement ce que feront les frères Wright quarante ans plus tard. On le tient pour le premier théoricien du vol à voile. Les sources hésitent entre le 5 et le 19 octobre pour sa naissance.",1],
+ ["Amélie d'Esterno",'1843 – 1911','Gontran de Chabot, mariés en 1868','o','','Son frère Ferdinand naît au château de la Vesvre, à La Celle-en-Morvan.']]},
+
+{k:'perrinelle',t:'de Perrinelle Dumay',side:'m',from:'La Martinique, puis la Normandie',old:'1724',
+ story:"Une famille de la Martinique, où plusieurs de ses membres siègent au Conseil souverain. Elle revient en France au XIXe siècle. Anne, née à Rouen, épouse Paul de Lauzanne en 1922.",
+ src:'ppd',attach:['lauzanne',13],chain:[
+ ['Jean de Perrinelle Dumay','1724 – 1785','Françoise Louise Littée (née en 1738), mariés en 1757','o','','Conseiller au Conseil souverain de la Martinique.'],
+ ['Louis Nicolas Honoré de Perrinelle Dumay','1770 – 1858','Louise Pitault de La Rifaudière (morte en 1825), mariés en 1789','o'],
+ ['Louis Adolphe de Perrinelle Dumay','1801 – 1883','Élisabeth Alix Gaigneron (1806 – 1883), mariés en 1823','o','','Membre du Conseil souverain de la Martinique.'],
+ ['Alphonse de Perrinelle Dumay','1828 – 1905',"Louise de Boitouzet d'Ormenans, mariés en 1858",'o','','Né à Fort-de-France.'],
+ ['Maurice de Perrinelle Dumay','1861 – 1941','Régine de Chabot (1871 – 1956), mariés en 1892','o'],
+ ['Anne de Perrinelle Dumay','1893 – 1978','Paul de Lauzanne, mariés en 1922','o','','Née à Rouen, morte à Boulogne-Billancourt.']]}];
+
+const EPOCHS=[
+ [1945,'Depuis 1945','De 1945 à aujourd\'hui','Reconstruction, Trente Glorieuses, puis Ve République à partir de 1958.','light-dark(#fff,#1b1014)'],
+ [1914,'Les deux guerres mondiales','1914 – 1945',"La Grande Guerre, l'entre-deux-guerres, puis l'Occupation et la Libération.",'light-dark(#e6e9ee,#222830)'],
+ [1870,'La Belle Époque','1870 – 1914','Débuts de la IIIe République, école obligatoire, électricité, premières automobiles.','light-dark(#fbe6c8,#352714)'],
+ [1815,'Le XIXe siècle des rois et du Second Empire','1815 – 1870','Restauration, monarchie de Juillet, IIe République, puis Napoléon III.','light-dark(#dfe9f6,#19283a)'],
+ [1789,'La Révolution et Napoléon','1789 – 1815',"Fin de l'Ancien Régime, création de l'état civil en 1792, puis Premier Empire.",'light-dark(#f6d9d9,#3a1a1d)'],
+ [1715,'Le siècle des Lumières','1715 – 1789',"Règnes de Louis XV et de Louis XVI. Voltaire, Rousseau, l'Encyclopédie.",'light-dark(#fdf0b8,#37300f)'],
+ [1610,'Le Grand Siècle','1610 – 1715','Louis XIII, puis Louis XIV et Versailles. Molière, Racine, La Fontaine.','light-dark(#e8dcf3,#2c1f3a)'],
+ [1492,'La Renaissance','1492 – 1610',"François Ier, Léonard de Vinci, les châteaux de la Loire, puis les guerres de Religion et Henri IV. Les baptêmes doivent être enregistrés à partir de 1539.",'light-dark(#d9eee2,#15301f)'],
+ [0,'Le Moyen Âge','Avant 1492',"Chevaliers et croisades, peste noire, guerre de Cent Ans, Jeanne d'Arc. La Bretagne est encore un duché indépendant.",'light-dark(#eadfce,#30271a)']];
+
+// ---- Vos frères et sœurs, et leurs conjoints ----------------------------------
+// Personnes vivantes : prénom, lien, rien de plus. Ni adresse, ni coordonnées.
+// ['Nom','né(e) en ....','Conjoint (dates), mariés en ....','f','source','remarque',connu,'f' ou 'h']
+// Statuts : 'v' vérifié sur les registres · 'f' connu par la famille · 'o' d'après un arbre en ligne · 't' à compléter
+const SIB=[
+];
+
+</script>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST={v:'Vérifié sur les registres',f:'Connu par la famille',o:"D'après un arbre en ligne",t:'À compléter'};
+const FEM=/^(Régine|Nicole|Béatrix|Noémie|Charlotte|Émilie|Julie|Sainte|Marie|Françoise|Anne|Olive|Thomasse|Agathe|Jeanne|Renée|Catherine|Marguerite|Louise|Claude B|Mathilde|Angèle|Reine|Constance|Aspasie|Denise|Dorothea|Amélie|Amicie|Rosalie|Élisabeth|Elisabeth|Marthe|Madeleine|Isabeau|Olive|Guyonne|Julienne|Ghislaine|Omérine|Barbe|Alix|Gervaise)/;
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+// ---------- construction de l'arbre ----------
+const N=[],byLin={};
+for(const L of LIN){const l=[];byLin[L.k]=l;
+ L.chain.forEach(x=>{const o={i:N.length,lin:L,n:x[0],d:x[1]||'',sp:x[2]||'',s:x[3]||'o',src:x[4]||L.src,note:x[5]||'',k:!!x[6],f:FEM.test(x[0])};N.push(o);l.push(o)})
+ l.forEach((o,i)=>{if(i<l.length-1)o.c=l[i+1]})}
+for(const L of LIN)if(L.attach){const l=byLin[L.k];l[l.length-1].c=byLin[L.attach[0]][L.attach[1]]}
+const root=byLin.verdier[byLin.verdier.length-1];
+const dad=N.find(z=>z.c===root)||null;                 // votre père : c'est à lui que se rattache la fratrie
+if(typeof SIB!=='undefined')for(const x of SIB)N.push({i:N.length,lin:root.lin,n:x[0],d:x[1]||'',sp:x[2]||'',
+ s:x[3]||'f',src:x[4]||'',note:x[5]||'',k:!!x[6],f:x[7]?x[7]==='f':FEM.test(x[0]),par:dad,sib:1});
+for(const o of N.slice()){                       // les épouses nommées deviennent des personnes
+ if(!o.sp)continue;const first=o.sp.split(/,| puis /)[0].trim();
+ const m=first.match(/^([^(]+?)\s*(?:\(([^)]*)\))?$/);if(!m)continue;
+ const nm=m[1].trim();
+ if(!/^[A-ZÉÈÀÎÔÜ]/.test(nm)||/^(Plusieurs|Une |Un )/.test(nm))continue;
+ const key=t=>{const w=norm(t).split(' ');return w[0]+'|'+w[w.length-1]};
+ if(N.some(z=>z.c===o.c&&(norm(z.n)===norm(nm)||norm(z.n).startsWith(norm(nm))||norm(nm).startsWith(norm(z.n))||key(z.n)===key(nm))))continue;
+ N.push({i:N.length,lin:o.lin,n:nm,d:(m[2]||'').replace(/mariés.*/,'').trim(),sp:o.n+(o.d?' ('+o.d+')':''),
+  s:o.s,src:o.src,note:'',k:false,f:!o.f,c:o.c,spouseOf:o,sib:o.sib?2:0})}
+const kidsOf=p=>N.filter(x=>x.c===p);
+const nxt=o=>o.c||o.par||(o.spouseOf&&o.spouseOf.sib?o.spouseOf:null);
+const up=o=>{const r=[o];let g=0;while(nxt(r.at(-1))&&g++<90)r.push(nxt(r.at(-1)));return r};
+for(const o of N)o.g=up(o).length-1;
+const YEAR=o=>{const m=o.d.match(/\d{4}/);return m?+m[0]:null};
+const EPSHORT=['Depuis 1945','Guerres mondiales','Belle Époque','XIXe siècle','Révolution','Lumières','Grand Siècle','Renaissance','Moyen Âge'];
+const EP=o=>{const y=YEAR(o);return y?EPOCHS.find(t=>y>=t[0]):null};
+const EPN=o=>{const e=EP(o);return e?EPSHORT[EPOCHS.indexOf(e)]:''};
+const label=o=>o.n+(o.d?' ('+o.d+')':'');
+const de=n=>(/^[aeiouyhàâéèêëîïôœ]/i.test(n)?"d'":'de ')+n;
+const genlab=n=>n===0?'point de départ':n===1?'1 génération':n+' générations';
+const kinBase=(n,f)=>n===1?(f?'mère':'père'):n===2?(f?'grand-mère':'grand-père'):'arrière-'.repeat(n-2)+(f?'grand-mère':'grand-père');
+const nbA=n=>n-2>=5?` (${n-2} fois « arrière »)`:'';
+const rel=(n,f)=>n===0?'vous-même':'votre '+kinBase(n,f)+nbA(n);
+const relOf=o=>o===root?'vous-même':o.sib===1?'votre '+(o.f?'sœur':'frère'):o.sib===2?'votre '+(o.f?'belle-sœur':'beau-frère'):rel(o.g,o.f);
+const genOf=o=>o.sib?'votre génération':genlab(o.g);
+const kinDe=(n,f)=>(n>=3?"l'":(f?'la ':'le '))+kinBase(n,f)+nbA(n);
+// ---------- le dessin ----------
+let TID=0;
+function tree(nodes,opt={}){ // la fratrie ne s'y dessine pas : c'est un arbre d'ancêtres
+ const nodes0x=nodes;nodes=nodes.filter(o=>!o.sib);if(!nodes.length)nodes=nodes0x;
+ const set=new Set(nodes),top=set.has(root)?root:nodes.reduce((a,b)=>b.g<a.g?b:a);
+ const kid=p=>kidsOf(p).filter(x=>set.has(x));
+ let leaf=0;const pos=new Map();
+ (function walk(p){const k=kid(p);
+  if(!k.length){pos.set(p,{r:leaf++,sp:1});return pos.get(p)}
+  const s=k.map(walk);pos.set(p,{r:s[0].r,sp:s.reduce((a,x)=>a+x.sp,0)});return pos.get(p)})(top);
+ const maxd=Math.max(...nodes.map(o=>o.g))-top.g;
+ const vert=opt.vert!==undefined?opt.vert:(maxd>=6||(innerWidth<700&&maxd>=4));  // chaîne longue, ou petit écran : de haut en bas
+ const id='t'+(++TID);
+ const cmp=nodes.length>18||maxd>=5;const cw=cmp?138:158;
+ const style=vert
+  ?`grid-template-columns:repeat(${leaf},minmax(${cw+8}px,1fr));grid-auto-rows:minmax(${cmp?44:54}px,auto);min-width:${Math.max(leaf*(cw+22),240)}px`
+  :`grid-template-columns:repeat(${maxd+1},minmax(${cw}px,1fr));grid-auto-rows:minmax(${cmp?44:54}px,auto);min-width:${(maxd+1)*(cw+16)}px`;
+ const html=nodes.map(o=>{const p=pos.get(o),d=o.g-top.g;
+  const place=vert?`grid-row:${d+1};grid-column:${p.r+1}/span ${p.sp}`:`grid-column:${d+1};grid-row:${p.r+1}/span ${p.sp}`;
+  return `<button data-i="${o.i}" data-s="${o.s}" class="${o.k?'star ':''}${o===opt.me?'me ':''}" style="${place}">
+   <span class="nm">${esc(o.n)}</span>${o.d?`<span class="dt">${esc(o.d)}</span>`:''}<em>${ST[o.s]}</em>${o.k?'<span class="kn">Personnage connu</span>':''}${(opt.gen!==false||cmp)?`<span class="gen">${cmp?esc(EPN(o)):genlab(o.g)+(EPN(o)?' · '+EPN(o):'')}</span>`:''}</button>`}).join('');
+ setTimeout(()=>{lines(id,vert);fit(id)},0);
+ return `<div class="zbar"><button data-z="-" data-t="${id}" aria-label="Réduire">−</button><button data-z="+" data-t="${id}" aria-label="Agrandir">+</button><button data-z="f" data-t="${id}">Tout voir</button><span id="z${id}"></span></div>
+ <div class="wrap"><div class="zoomer"><div class="tree${cmp?' cmp':''}" id="${id}" data-vert="${vert?1:0}" style="${style}">${html}</div></div></div><div class="tcard" id="c${id}"></div>`}
+function zoom(id,z){const t=$(id);if(!t)return;const w=t.closest('.wrap');
+ const nat=t.offsetWidth,nath=t.offsetHeight;
+ z=Math.max(.45,Math.min(1.6,z));t.dataset.zoom=z;
+ t.style.transform=`scale(${z})`;
+ const zr=t.parentElement;zr.style.width=Math.round(nat*z)+'px';zr.style.height=Math.round(nath*z)+'px';
+ const lab=$('z'+id);if(lab)lab.textContent=Math.round(z*100)+'%'+(nat*z>w.clientWidth?' · faites glisser pour voir la suite':'')}
+function fit(id){const t=$(id);if(!t)return;const w=t.closest('.wrap');
+ t.style.transform='none';t.parentElement.style.width='';t.parentElement.style.height='';
+ zoom(id,Math.max(innerWidth<700?(nodes0(id)>60?.55:.7):(nodes0(id)>60?.3:.5),Math.min(1,(w.clientWidth-6)/t.offsetWidth)))}
+function focusNode(id,idx){const t=$(id);if(!t)return;const w=t.closest('.wrap'),o=N[idx],chain=up(o);
+ const b=t.querySelector('[data-i="'+idx+'"]');if(!b)return;
+ zoom(id,1);
+ const z=+t.dataset.zoom||1;
+ t.classList.add('focus');
+ for(const el of t.querySelectorAll('[data-i]'))el.classList.toggle('on',chain.includes(N[+el.dataset.i]));
+ for(const pa of t.querySelectorAll('svg path')){const a=N[+pa.dataset.x];pa.classList.toggle('on',!!a&&!!a.c&&chain.includes(a)&&chain.includes(a.c))}
+ w.scrollTo({left:Math.max(0,b.offsetLeft*z-w.clientWidth/2+b.offsetWidth*z/2),top:Math.max(0,b.offsetTop*z-w.clientHeight/2+b.offsetHeight*z/2),behavior:'smooth'});
+ const c=$('c'+id);if(c){c.innerHTML=`<p class="big">${esc(o.n)}${o.d?` (${esc(o.d)})`:''} — ${o===root?'vous êtes ici':relOf(o)}, ${genOf(o)}.</p>${card(o)}
+  <div class="chips"><button data-go="${idx}">Voir le chemin en détail</button><button data-un="${id}">Revoir tout l'arbre</button></div>`;
+  c.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function unfocus(id){const t=$(id);if(!t)return;t.classList.remove('focus');
+ for(const el of t.querySelectorAll('[data-i],svg path'))el.classList.remove('on');
+ const c=$('c'+id);if(c)c.innerHTML='';fit(id)}
+function nodes0(id){const t=$(id);return t?t.querySelectorAll('[data-i]').length:0}
+function lines(id,vert){const t=$(id);if(!t)return;
+ const q=i=>t.querySelector('[data-i="'+i+'"]');let s='';
+ for(const b of t.querySelectorAll('[data-i]')){const o=N[+b.dataset.i];if(!o.c)continue;const a=q(o.c.i);if(!a)continue;
+  let d;
+  if(vert){const x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=b.offsetLeft+b.offsetWidth/2,y2=b.offsetTop,m=(y1+y2)/2;
+   d=`M${x1} ${y1}V${m}H${x2}V${y2}`}
+  else{const x1=a.offsetLeft+a.offsetWidth,y1=a.offsetTop+a.offsetHeight/2,x2=b.offsetLeft,y2=b.offsetTop+b.offsetHeight/2,m=(x1+x2)/2;
+   d=`M${x1} ${y1}H${m}V${y2}H${x2}`}
+  s+=`<path d="${d}" data-x="${o.i}" data-s="${o.s}" class="${o.s==='v'?'':'dot'}"/>`}
+ let svg=t.querySelector('svg');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');t.prepend(svg)}
+ svg.innerHTML=s}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{for(const t of document.querySelectorAll('.tree')){lines(t.id,t.dataset.vert==='1');fit(t.id)}},150)});
+function route(seq,jct){const n=seq.length;
+ let cur=null;
+ return '<div class="route">'+seq.map((o,i)=>{let step='';const e=EP(o);
+  if(i){const a=seq[i-1];
+   step=o.c===a||a.par===o?`<div class="step">↑ ${a.sib===2?(o.f?'sa belle-mère':'son beau-père'):(o.f?'sa mère':'son père')}</div>`
+       :a.c===o||o.par===a?`<div class="step">↓ ${o.sib===2?(o.f?'sa belle-fille':'son beau-fils'):(o.f?'sa fille':'son fils')}</div>`
+       :a.spouseOf===o||o.spouseOf===a?'<div class="step">↔ son conjoint</div>':'<div class="step">↕</div>'}
+  if(e&&e!==cur){cur=e;step+=`<div class="epsep">${esc(e[1])} · ${esc(e[2])}</div>`}
+  return step+`<button class="rbox ${o.k?'star ':''}${i===0||i===n-1?'end':''}" data-i="${o.i}" data-s="${o.s}">
+   <span class="nm">${esc(o.n)}</span>${o.d?`<span class="dt">${esc(o.d)}</span>`:''}<em>${ST[o.s]}</em>${o.k?'<span class="kn">Personnage connu</span>':''}${o===jct?'<span class="jct">les deux branches se rejoignent ici</span>':''}</button>`}).join('')+'</div>'}
+// ---------- la rosace ----------
+const HUE=k=>Math.round(LIN.findIndex(L=>L.k===k)*360/LIN.length);
+const FCOL=k=>`hsl(${HUE(k)} 62% 46%)`;
+let ANG=null;
+function angles(){if(ANG)return;ANG=1;const leaves=[];
+ (function walk(p){const k=kidsOf(p);if(!k.length)leaves.push(p);else k.forEach(walk)})(root);
+ const n=leaves.length;leaves.forEach((p,i)=>p._a=(i+.5)/n*2*Math.PI-Math.PI/2);
+ (function set(p){const k=kidsOf(p);if(!k.length)return p._a;const a=k.map(set);p._a=(Math.min(...a)+Math.max(...a))/2;return p._a})(root)}
+function rosace(){angles();
+ const C=500,R0=30,RM=418,st=(RM-R0)/MAXG,rad=g=>R0+g*st;
+ const pt=(r,a)=>[(C+r*Math.cos(a)).toFixed(1),(C+r*Math.sin(a)).toFixed(1)];
+ const link=(x,c)=>{const r1=rad(c.g),r2=rad(x.g),a1=c._a,a2=x._a;
+  const big=Math.abs(a2-a1)>Math.PI?1:0,sw=a2>a1?1:0;
+  return `M${pt(r1,a1)}A${r1} ${r1} 0 ${big} ${sw} ${pt(r1,a2)}L${pt(r2,a2)}`};
+ let L='',D='',T='',H='';
+ const path=sel?up(sel):[];
+ for(const o of N){if(!o.c)continue;
+  L+=`<path class="lnk" d="${link(o,o.c)}" stroke="${FCOL(o.lin.k)}"/>`;
+  if(path.includes(o)&&path.includes(o.c))H+=`<path class="hl" d="${link(o,o.c)}"/>`}
+ for(const o of N){const [x,y]=pt(rad(o.g),o._a);
+  const rr=o===root?9:o===sel?7:o.k?5.5:3;
+  D+=`<circle data-ri="${o.i}" cx="${x}" cy="${y}" r="${rr}" fill="${o===root?'var(--bar)':o.k?'#ffd23f':FCOL(o.lin.k)}" class="${o===root?'me':o.k?'star':''}"><title>${esc(label(o))}</title></circle>`;
+  const tip=byLin[o.lin.k][0]===o;
+  if(o.k||tip||o===sel){const a=o._a*180/Math.PI,flip=(a>90&&a<270)||(a<-90&&a>-270);
+   const [tx,ty]=pt(rad(o.g)+(o.k?11:8),o._a);
+   T+=`<text x="${tx}" y="${ty}" transform="rotate(${flip?a+180:a} ${tx} ${ty})" text-anchor="${flip?'end':'start'}" font-weight="${o.k?'700':'400'}" font-size="${o.k?12:10.5}">${esc(o.n.split(',')[0].slice(0,22))}</text>`}}
+ let HIT='';for(const o of N){const [x,y]=pt(rad(o.g),o._a);HIT+=`<circle class="hit" data-ri="${o.i}" cx="${x}" cy="${y}" r="9"/>`}
+ return `<div class="rosbox"><svg viewBox="0 0 1000 1000" role="img" aria-label="Rosace de l'arbre">${L}${H}${D}${T}${HIT}</svg></div>`}
+function vRosace(){const far=N.reduce((a,b)=>b.g>a.g?b:a);
+ return `<section class="band"><div class="in">
+ <h2>La rosace</h2>
+ <p>Vos ${N.length} ancêtres connus, d'un seul coup d'œil. Vous êtes au centre. Chaque anneau est une génération, chaque couleur une famille, et les plus longues branches sont celles qui remontent le plus loin.</p>
+ ${rosace()}
+ <div id="rcard">${sel?`<p class="big">${esc(sel.n)}${sel.d?` (${esc(sel.d)})`:''} — ${sel===root?'vous êtes ici':relOf(sel)}, ${genOf(sel)}.</p>${card(sel)}<div class="chips"><button data-v="chemin">Voir le chemin en détail</button><button data-ri="${root.i}">Effacer</button></div>`:'<p class="note">Touchez un point de la rosace : le chemin s\'allume depuis le centre, et la fiche s\'affiche ici.</p>'}</div>
+ <h3 style="margin-top:18px">Les ${LIN.length} familles</h3>
+ <div class="leg">${LIN.map(L=>`<button data-ri="${byLin[L.k][0].i}"><i style="background:${FCOL(L.k)}"></i>${esc(L.t)} · ${byLin[L.k].length}</button>`).join('')}</div>
+ <div class="sum" style="margin-top:14px"><div><b>${N.length}</b>personnes</div><div><b>${MAXG}</b>générations</div><div><b>${LIN.length}</b>familles</div><div><b>${esc(far.n.split(',')[0])}</b>le plus lointain, ${esc(far.d)}</div></div>
+ <div class="chips"><button id="hasard">Montrez-moi un ancêtre au hasard</button></div>
+ </div></section>`}
+// ---------- fiches ----------
+const card=o=>`<div class="card" data-s="${o.s}"><h3>${esc(o.n)}</h3>${o.d?`<p><b>${esc(o.d)}</b></p>`:''}
+ <p><em>${ST[o.s]}</em>${o.k?' <span class="kn">Personnage connu</span>':''}</p>
+ ${o.sp?`<p>${o.spouseOf?(o.f?'Épouse':'Époux')+' de ':'Conjoint : '}${esc(o.sp)}</p>`:''}
+ ${o.note?`<p>${esc(o.note)}</p>`:''}
+ <p class="note">Famille ${esc(o.lin.t)} · ${o.sib?esc(relOf(o)):(o.g?genlab(o.g)+' au-dessus de vous':'point de départ')}${SRC[o.src]?` · <a href="${esc(SRC[o.src][1])}" rel="noreferrer">${esc(SRC[o.src][0])}</a>`:' · source : ce que vous m&rsquo;avez dit'}</p></div>`;
+// ---------- vues ----------
+let view='arbre',sel=null,depth=4,fam='verdier',pick=null;
+const TABS=[['arbre','Mon arbre'],['portraits','Les portraits'],['chemin','Le chemin'],['deux','Lien entre deux'],['fam','Les familles']];
+const anc=(p,d,out=[])=>{out.push(p);if(d>0)for(const x of kidsOf(p))anc(x,d-1,out);return out};
+const MAXG=Math.max(...N.map(o=>o.g));
+const DEPTHS=[3,4,5,6,8,10,14,MAXG].filter((d,i,a)=>d<=MAXG&&a.indexOf(d)===i);
+const CNT={};for(const d of DEPTHS)CNT[d]=anc(root,d).length;
+const OLD=N.reduce((a,b)=>b.g>a.g?b:a);
+function fratrie(){const l=N.filter(o=>o.sib);if(!l.length)return '';
+ const mine=l.filter(o=>o.sib===1);
+ return `<h3 style="margin:22px 0 4px">Ma génération</h3>
+ <p class="note">Votre fratrie et ses conjoints. Ces personnes ne sont pas des ancêtres : elles ne figurent pas dans l'arbre ci-dessus, qui ne remonte que vos ascendants.</p>
+ <div class="gen2">${[root,...l].map(o=>`<button class="pbox${o===root?' me':''}" data-i="${o.i}" data-s="${o.s}">
+  <span class="nm">${esc(o.n)}</span>${o.d?`<span class="dt">${esc(o.d)}</span>`:''}
+  <span class="gen">${esc(o===root?'vous':relOf(o))}</span></button>`).join('')}</div>
+ <p class="note">${mine.length} frère${mine.length>1?'s':''} et sœur${mine.length>1?'s':''} avec vous, ${l.length-mine.length} conjoint${l.length-mine.length>1?'s':''}.</p>`}
+function vArbre(){const nodes=anc(root,depth);
+ return `<section class="band"><div class="in">
+ ${search()}
+ <h2>Mon arbre</h2>
+ <p class="note">Vous êtes à gauche, vos ancêtres à droite. Touchez quelqu'un pour ne garder que les branches qui mènent à lui.</p>
+ <div class="sum"><div><b>${N.length}</b>personnes dans l'arbre</div><div><b>${MAXG}</b>générations</div><div><b>${LIN.length}</b>familles</div><div><b>${esc(OLD.n.split(',')[0])}</b>le plus lointain, ${esc(OLD.d)}</div></div>
+ <div class="chips" style="margin:10px 0">${DEPTHS.map(d=>`<button data-d="${d}" aria-pressed="${d===depth}">${d===MAXG?'Tout l\'arbre':d+' générations'} · ${CNT[d]} personnes</button>`).join('')}</div>
+ ${tree(nodes,{vert:false,me:root,gen:false})}
+ ${fratrie()}
+ <p class="note">${nodes.length} personnes affichées sur ${N.length}${depth<MAXG?`. En remontant jusqu'au bout, vous en avez ${CNT[MAXG]}, sur ${MAXG} générations`:''}. Le plus lointain : ${esc(OLD.n)}, ${esc(OLD.d)}.</p>
+ </div></section>`}
+function vChemin(){if(!sel)return `<section class="band"><div class="in">${search()}<h2>Le chemin</h2>
+ <p>Choisissez quelqu'un dans l'arbre, ou cherchez un nom. L'arbre ne gardera que les branches qui mènent jusqu'à cette personne.</p>
+ <div class="chips">${N.filter(o=>o.k).map(o=>`<button data-i="${o.i}">${esc(o.n)}</button>`).join('')}</div></div></section>`;
+ const p=up(sel),doubt=p.filter(o=>o.s==='t');
+ return `<section class="band"><div class="in">${search()}
+ <h2>De vous à ${esc(sel.n)}</h2>
+ ${sel===root?'<p class="big">Vous êtes le point de départ de cet arbre.</p>':`<p class="big"><b>${esc(sel.n)}</b>${sel.d?` (${esc(sel.d)})`:''} est ${relOf(sel)}${sel.sib?'':`, ${genlab(sel.g)} au-dessus de vous`}.</p>`}
+ ${tree(p,{me:sel})}
+ ${card(sel)}
+ <p>${doubt.length?`<b>Attention :</b> ${doubt.length} maillon${doubt.length>1?'s':''} de ce chemin ${doubt.length>1?'sont':'est'} « À compléter ». Le lien n'est pas établi.`:"Ce chemin vient d'arbres en ligne et de ce que vous m'avez dit. Il n'est pas encore vérifié sur un acte."}</p>
+ <div class="chips" style="margin-top:12px"><button data-v="arbre">Revenir à l'arbre entier</button><button data-f2="${esc(sel.lin.k)}">Voir la famille ${esc(sel.lin.t)}</button></div></div></section>`}
+function vDeux(){return `<section class="band"><div class="in"><h2>Le lien entre deux personnes</h2>
+ <p class="note">Deux noms, et l'arbre montre les branches qui les relient.</p>
+ <div class="ask"><div class="two">
+ <label>Personne A<input id="p1" list="names" autocomplete="off" placeholder="Un nom"></label>
+ <label>Personne B<input id="p2" list="names" autocomplete="off" placeholder="Un nom"></label>
+ <button id="cmp">Voir le lien</button></div></div>
+ <datalist id="names">${N.map(o=>`<option value="${esc(label(o))}">`).join('')}</datalist>
+ <div id="out2" aria-live="polite"></div></div></section>`}
+function vPortraits(){const l=N.filter(o=>o.k).sort((a,b)=>a.g-b.g);
+ return `<section class="band"><div class="in"><h2>Les portraits</h2>
+ <p>Les ${l.length} ancêtres de votre arbre qui ont laissé un nom. Chacun avec ce qu'on sait de lui, et son lien avec vous.</p>
+ ${l.map(o=>`<div class="card" data-s="${o.s}" style="border-left-color:var(--goldink)">
+  <h3>${esc(o.n)}</h3><p><b>${esc(o.d)}</b> · famille ${esc(o.lin.t)}</p>
+  <p><span class="kn">${esc(relOf(o))}</span>${o.sib?'':`, ${genlab(o.g)} au-dessus de vous`}</p>
+  <p>${esc(o.note)}</p>
+  ${o.sp?`<p class="note">Conjoint : ${esc(o.sp)}</p>`:''}
+  <div class="chips"><button data-i="${o.i}">Voir le chemin</button></div></div>`).join('')}
+ </div></section>`}
+function vFam(){const L=LIN.find(x=>x.k===fam),l=byLin[fam],spans=l.map(YEAR).filter(Boolean);
+ const chips=['p','m'].map(s=>`<p class="note" style="margin:12px 0 6px">${s==='p'?'Du côté de votre père':'Du côté de votre mère'}</p><div class="chips">`+
+  LIN.filter(x=>x.side===s).map(x=>`<button data-f="${x.k}" aria-pressed="${x.k===fam}">${esc(x.t)}</button>`).join('')+'</div>').join('');
+ return `<section class="band"><div class="in"><h2>Les familles</h2>${chips}</div></section>
+ <section class="band" style="background:var(--soft)"><div class="in"><h2>${esc(L.t)}</h2><p>${esc(L.story)}</p>
+ <div class="sum"><div><b>${l.length}</b>générations</div><div><b>${esc(L.old)}</b>le plus ancien</div><div><b>${esc(L.from)}</b>son berceau</div>${spans.length>1?`<div><b>${Math.max(...spans)-Math.min(...spans)} ans</b>du plus ancien au plus récent</div>`:''}</div>
+ ${L.refs?`<p class="note">Sources sur cette famille : ${L.refs.map(k=>`<a href="${esc(SRC[k][1])}" rel="noreferrer">${esc(SRC[k][0])}</a>`).join(' · ')}</p>`:''}
+ <p class="note">La lignée entière, et le chemin par lequel elle vous rejoint.</p>
+ ${tree(up(l[0]),{me:l[0]})}</div></section>`}
+function vTps(){return EPOCHS.map((t,i)=>{const end=i?EPOCHS[i-1][0]:9999;
+ const l=N.filter(o=>{const y=YEAR(o);return y&&y>=t[0]&&y<end&&!o.spouseOf}).sort((a,b)=>YEAR(b)-YEAR(a));
+ return `<section class="band" style="background:${t[4]}"><div class="in"><h2>${esc(t[1])}</h2><p><b>${esc(t[2])}</b></p><p class="note">${esc(t[3])}</p>
+ <div class="chips" style="margin-top:10px">${l.length?l.map(o=>`<button data-i="${o.i}" data-s="${o.s}" class="${o.k?'star':''}">${esc(label(o))}</button>`).join(''):'<p>Personne pour cette époque.</p>'}</div></div></section>`}).join('')}
+function search(){return `<div class="ask"><label for="q" class="note">Chercher quelqu'un, à la voix ou au clavier</label>
+ <div class="row"><input id="q" autocomplete="off" placeholder="Charles Heidsieck, l'amiral de Guichen…"><button id="mic" title="Parler" aria-label="Chercher à la voix">🎤</button><button id="go">Chercher</button></div>
+  <p id="micmsg" class="note" role="status"></p>
+ <div class="strip"><h3>Les personnages connus de votre arbre</h3><div class="chips">${N.filter(o=>o.k).map(o=>`<button class="star" data-i="${o.i}">${esc(o.n)}${o.d?' · '+esc(o.d):''}</button>`).join('')}</div></div>
+ <div class="strip"><h3>Par époque</h3><div class="chips">${EPOCHS.map((t,i)=>`<button data-ep="${i}">${esc(t[1])}</button>`).join('')}</div></div>
+ <div id="out"></div></div>`}
+function draw(){
+ $('nav').innerHTML=TABS.map(([k,t])=>`<button data-v="${k}" aria-pressed="${k===view}">${t}</button>`).join('');
+ $('main').innerHTML=view==='arbre'?vArbre():view==='portraits'?vPortraits():view==='chemin'?vChemin():view==='deux'?vDeux():vFam();
+ if($('q'))wire();if($('cmp'))$('cmp').onclick=()=>{pick=null;compare()};
+ if($('hasard'))$('hasard').onclick=()=>{const l=N.filter(o=>o.g>=8);sel=l[Math.floor(Math.random()*l.length)];draw();scrollTo({top:0})}}
+// ---------- recherche ----------
+const AL={'Charles Camille Heidsieck':'elsick edsick aidsick heidsick champagne charlie','Luc Urbain du Bouëxic, comte de Guichen':'amiral guichen bouexic','Christophe Le Verdier':'leverdier moi','Bertrand du Guesclin, seigneur du Vauruzé':'connetable guesclin'};
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
+const STOP=new Set('qui que quel quelle est etait etaient sont le la les de du des un une par rapport a au aux et en dit je tu il elle moi mon ma mes son sa ses lien entre parente avec pour ce cette etre donc comment appelait quand ne nee mort famille sais pas exemple ancetre ancetres personne marie mariee epoux epouse femme mari pere mere grand arriere seigneur comte dis parle montre affiche cherche trouve savoir voir'.split(' '));
+function find(t){const w=norm(t).split(' ').filter(x=>(x.length>2||x==='ii')&&!STOP.has(x));if(!w.length)return[];
+ const sc=N.map(o=>{const keys=[...new Set(norm(o.n+' '+(AL[o.n]||'')+' '+o.lin.t).split(' ').filter(x=>x.length>2&&!STOP.has(x)))];let v=0;
+  for(const x of w){let b=0;for(const y of keys){const e=x===y?1:x.length>4&&y.length>4&&lev(x,y)<=(Math.min(x.length,y.length)>7?2:1)?.8:0;if(e>b)b=e}v+=b}
+  if(o.d&&(t.match(/\d{4}/g)||[]).some(z=>o.d.includes(z)))v+=2;return{o,v}}).filter(z=>z.v>0);
+ const mx=Math.max(0,...sc.map(z=>z.v));return sc.filter(z=>z.v>=mx-.01).map(z=>z.o)}
+const list=(t,l)=>`<p class="big" style="margin-top:10px">${t}</p><div class="chips" style="margin-top:8px">${l.slice(0,30).map(o=>`<button data-i="${o.i}">${esc(label(o))}</button>`).join('')}</div>`;
+function go(){const q=$('q').value.trim();if(!q)return;const n=norm(q);
+ const KW=[[/moyen age|medieval/,8],[/renaissance|xvie/,7],[/grand siecle|louis xiv|xviie/,6],[/lumieres|louis xv|xviiie/,5],[/revolution|napoleon|empire|1789/,4],[/second empire|xixe|restauration/,3],[/belle epoque|1900/,2],[/guerre mondiale|1914|1940/,1]];
+ const kw=KW.find(z=>z[0].test(n));
+ if(kw){const t=EPOCHS[kw[1]],end=kw[1]?EPOCHS[kw[1]-1][0]:9999;
+  $('out').innerHTML=list(`${esc(t[1])}, ${esc(t[2])} :`,N.filter(o=>{const y=YEAR(o);return y&&y>=t[0]&&y<end&&!o.spouseOf}));return}
+ if(/connu|celebre|illustre/.test(n)){$('out').innerHTML=list('Les personnages connus :',N.filter(o=>o.k));return}
+ if(/ancien|loin|vieux/.test(n)){$('out').innerHTML=list('Le plus ancien de chaque famille :',LIN.map(L=>byLin[L.k][0]));return}
+ const l=find(q);
+ if(!l.length){$('out').innerHTML=`<p class="big" style="margin-top:10px">Ce nom n'est pas dans cet arbre.</p>`;return}
+ const kn=l.filter(o=>o.k);
+ if(l.length>1&&!(l.length<6&&kn.length===1)){$('out').innerHTML=list('Plusieurs personnes correspondent :',l);return}
+ sel=l.length===1?l[0]:kn[0];view='chemin';draw();scrollTo({top:0})}
+function compare(){const get=i=>{const v=$(i).value.trim();if(!v)return null;const ex=N.filter(o=>label(o)===v);return ex.length?ex:find(v)};
+ const a=get('p1'),b=get('p2');
+ if(!a||!b){$('out2').innerHTML='<p class="big">Remplissez les deux cases.</p>';return}
+ for(const[k,r]of[['p1',a],['p2',b]]){if(!r.length){$('out2').innerHTML=`<p class="big">Ce nom n'est pas dans cet arbre.</p>`;return}
+  if(r.length>1){pick=k;$('out2').innerHTML=list('Laquelle de ces personnes ?',r);return}}
+ const x=a[0],y=b[0];if(x===y){$('out2').innerHTML='<p class="big">Choisissez deux personnes différentes.</p>';return}
+ if(x.sib||y.sib){const s=x.sib?x:y,t=x.sib?y:x,nm=o=>esc(o.n);
+  const base=up(t).slice(0,-1).reverse();
+  const h2=t===root?`<b>${nm(s)}</b> est ${relOf(s)}.`
+   :t.sib?(s.sib===1&&t.sib===1?`<b>${nm(s)}</b> et <b>${nm(t)}</b> sont frère et sœur : mêmes parents, votre père et votre mère.`
+                               :`<b>${nm(s)}</b> et <b>${nm(t)}</b> sont de votre génération, liés par alliance.`)
+   :s.sib===1?`<b>${nm(t)}</b> est ${kinDe(t.g,t.f)} ${esc(de(s.n))}, exactement comme de vous : vous avez les mêmes ancêtres.`
+   :`Pas de lien de sang. <b>${nm(t)}</b> est ${kinDe(t.g,t.f)} de votre lignée ; <b>${nm(s)}</b> y est entré${s.f?'e':''} par alliance.`;
+  const sq=t===root?up(s):[s,...(s.sib===2&&s.spouseOf?[s.spouseOf]:[]),...base];
+  $('out2').innerHTML=`<p class="big">${h2}</p>
+   <p class="note">La suite, de ${esc(s.n)} jusqu'à ${esc(t.n)} :</p>${route(sq)}
+   <details><summary>Voir la branche dessinée dans l'arbre</summary>${tree(up(t),{me:t})}</details>`;return}
+ const ca=up(x),cb=up(y),i=ca.indexOf(y),j=cb.indexOf(x);let h='',nodes;
+ if(i>0){nodes=ca.slice(0,i+1);h=`<p class="big"><b>${esc(x.n)}</b> est ${kinDe(i,x.f)} ${esc(de(y.n))}, ${genlab(i)} au-dessus.</p>`}
+ else if(j>0){nodes=cb.slice(0,j+1);h=`<p class="big"><b>${esc(y.n)}</b> est ${kinDe(j,y.f)} ${esc(de(x.n))}, ${genlab(j)} au-dessus.</p>`}
+ else{const k=ca.find(z=>cb.includes(z));nodes=[...new Set([...ca.slice(0,ca.indexOf(k)+1),...cb.slice(0,cb.indexOf(k)+1)])];
+  h=`<p class="big"><b>${esc(x.n)}</b> et <b>${esc(y.n)}</b> n'ont pas de lien de sang connu ici. Leur premier descendant commun est <b>${esc(k.n)}</b> : c'est là que les deux branches se rejoignent.</p>
+  <p>${esc(x.n)} est ${kinDe(ca.indexOf(k),x.f)} ${esc(de(k.n))}. ${esc(y.n)} est ${kinDe(cb.indexOf(k),y.f)} ${esc(de(k.n))}.</p>`}
+ const life=o=>{const m=o.d.match(/\d{4}/g);return m&&m.length>1?{a:+m[0],b:+m[1],v:/vers/.test(o.d)}:null};
+ const p=life(x),q=life(y);
+ if(p&&q){const v=p.v||q.v?'environ ':'',[e1,l1,E,L]=p.a<=q.a?[x,y,p,q]:[y,x,q,p],g=L.a-E.a,ov=Math.min(E.b,L.b)-L.a;
+  h+=`<p>${g?`${esc(e1.n)} est né${e1.f?'e':''} ${v}${g} an${g>1?'s':''} avant ${esc(l1.n)}.`:'Tous deux nés la même année.'} ${ov>0?`Leurs vies se sont croisées pendant ${v}${ov} an${ov>1?'s':''}.`:"Leurs vies ne se sont jamais croisées."}</p>`}
+  const seq=i>0?ca.slice(0,i+1):j>0?cb.slice(0,j+1).reverse():(()=>{const k=ca.find(z=>cb.includes(z));
+   return [...ca.slice(0,ca.indexOf(k)+1),...cb.slice(0,cb.indexOf(k)).reverse()]})();
+ const jct=(i>0||j>0)?null:ca.find(z=>cb.includes(z));
+ if(j>0)h+=`<p class="note">De ${esc(y.n)} jusqu'à ${esc(x.n)}, ${genlab(j)} :</p>`;
+ else h+=`<p class="note">De ${esc(seq[0].n)} jusqu'à ${esc(seq[seq.length-1].n)}, en passant par les ${seq.length-2} personnes entre les deux :</p>`;
+ h+=route(seq,jct);
+ h+=`<p>${seq.some(z=>z.s==='t')?"<b>Attention :</b> un maillon au moins est « À compléter ».":"Ce lien vient d'arbres en ligne. Il n'est pas vérifié sur un acte."}</p>`;
+ h+=`<details><summary>Voir les deux branches dessinées dans l'arbre</summary>${tree(nodes,{me:x})}</details>`;
+ $('out2').innerHTML=h}
+// ---------- clics ----------
+document.addEventListener('click',e=>{
+ const ri=e.target.closest('[data-ri]');if(ri){sel=N[+ri.dataset.ri];view='chemin';draw();scrollTo({top:0});return}
+ const ep=e.target.closest('[data-ep]');if(ep&&$('out')){const i=+ep.dataset.ep,t=EPOCHS[i],end=i?EPOCHS[i-1][0]:9999;
+  $('out').innerHTML=`<p class="big" style="margin-top:12px">${esc(t[1])}, ${esc(t[2])}</p><p class="note">${esc(t[3])}</p>`+
+   list('Vos ancêtres nés à cette époque :',N.filter(o=>{const y=YEAR(o);return y&&y>=t[0]&&y<end&&!o.spouseOf}).sort((a,b)=>YEAR(b)-YEAR(a)));
+  $('out').scrollIntoView({block:'nearest'});return}
+ const z=e.target.closest('[data-z]');if(z){const id=z.dataset.t,t=$(id);
+  if(z.dataset.z==='f')fit(id);else zoom(id,(+t.dataset.zoom||1)+(z.dataset.z==='+'?.15:-.15));return}
+ const d=e.target.closest('[data-d]');if(d){depth=+d.dataset.d;draw();return}
+ const f=e.target.closest('[data-f]');if(f){fam=f.dataset.f;view='fam';draw();return}
+ const f2=e.target.closest('[data-f2]');if(f2){fam=f2.dataset.f2;view='fam';draw();scrollTo({top:0});return}
+ const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;draw();scrollTo({top:0});return}
+ const un=e.target.closest('[data-un]');if(un){unfocus(un.dataset.un);return}
+ const gg=e.target.closest('[data-go]');if(gg){sel=N[+gg.dataset.go];view='chemin';draw();scrollTo({top:0});return}
+ const b=e.target.closest('[data-i]');if(!b)return;const o=N[+b.dataset.i];
+ const host=b.closest('.tree');if(host){focusNode(host.id,o.i);return}
+ 
+ if(pick){$(pick).value=label(o);pick=null;compare();return}
+ sel=o;view='chemin';draw();scrollTo({top:0})});
+function wire(){$('go').onclick=go;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');
+ if(!SR){mic.disabled=true;$('micmsg').textContent="Le micro n'est pas disponible ici. Il demande en général Chrome, et une page ouverte en https plutôt qu'un fichier local.";return}
+ let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}
+  try{rec=new SR()}catch(err){$('micmsg').textContent="Le micro n'a pas pu démarrer.";return}
+  rec.lang='fr-FR';rec.interimResults=true;mic.dataset.on='1';$('micmsg').textContent='Parlez, je vous écoute…';
+  rec.onresult=ev=>{let t='';for(const r of ev.results)t+=r[0].transcript;$('q').value=t;
+   if(ev.results[ev.results.length-1].isFinal){$('micmsg').textContent='';rec.stop();go()}};
+  rec.onerror=ev=>{$('micmsg').textContent=ev.error==='not-allowed'?"Le micro est bloqué. Autorisez-le dans votre navigateur.":"Je n'ai rien entendu. Réessayez."};
+  rec.onend=()=>{mic.dataset.on='0';rec=null};rec.start()}}
+draw();
+}</script></body></html>
